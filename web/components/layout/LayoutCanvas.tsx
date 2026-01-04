@@ -8,6 +8,7 @@ import { layoutSceneAtom, layoutViewModeAtom, GRID_UNIT_MM, isDraggingAtom } fro
 import GridfinityGrid from './GridfinityGrid';
 import BaseplateSTLMesh from './BaseplateSTLMesh';
 import ItemMeshEnhanced from './ItemMeshEnhanced';
+import DrawerPlane from './DrawerPlane';
 
 export default function LayoutCanvas() {
   const scene = useAtomValue(layoutSceneAtom);
@@ -51,6 +52,9 @@ export default function LayoutCanvas() {
           <directionalLight position={[10, 10, 5]} intensity={1} />
           <directionalLight position={[-10, 5, -5]} intensity={0.5} />
           <Environment preset="city" />
+
+          {/* Drawer Plane - visual comparison (below grid) */}
+          <DrawerPlane />
 
           {/* Grid */}
           <GridfinityGrid size={scene.baseplate.gridSize} />

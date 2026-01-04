@@ -20,30 +20,34 @@ export interface GridfinityScene {
   baseplate: {
     type: 'baseplate';
     parameters: BaseplateParameters;
-    gridSize: [number, number]; // [width, depth] in grid units (calculated from parameters)
+    gridSize: [number, number]; // [width, depth] in grid units (calculated from parameters, supports 0.5 units)
     maxPrinterSize: [number, number]; // [width, depth] in mm - max printable area
+    drawerSize?: {
+      enabled: boolean;
+      unit: 'mm' | 'inches';
+      width: number;
+      depth: number;
+    };
   };
   items: GridfinityItem[];
 }
 
 // Helper function to calculate grid size from baseplate parameters
+// Supports half units (0.5 increments)
 function calculateGridSize(params: BaseplateParameters, maxPrinterSize: [number, number]): [number, number] {
-  // If drawer sizing is enabled, calculate from drawer size
-  if (params.drawer_sizing_enabled) {
-    // This will be calculated dynamically in the component
-    // For initial state, use the Width/Depth parameters
-    const width = Math.max(1, Math.ceil(params.Width[0] + params.Width[1] / GRID_UNIT_MM));
-    const depth = Math.max(1, Math.ceil(params.Depth[0] + params.Depth[1] / GRID_UNIT_MM));
-    return [width, depth];
-  }
+  // Calculate grid size from Width/Depth parameters (supports half units)
+  // Width/Depth format: [grid_units, mm_offset]
+  // Convert to total grid units (including fractional)
+  let width = params.Width[0] + params.Width[1] / GRID_UNIT_MM;
+  let depth = params.Depth[0] + params.Depth[1] / GRID_UNIT_MM;
   
-  // Use Width and Depth parameters, but respect max printer size
-  let width = Math.max(1, Math.ceil(params.Width[0] + params.Width[1] / GRID_UNIT_MM));
-  let depth = Math.max(1, Math.ceil(params.Depth[0] + params.Depth[1] / GRID_UNIT_MM));
+  // Ensure minimum of 0.5 units
+  width = Math.max(0.5, width);
+  depth = Math.max(0.5, depth);
   
-  // Clamp to max printer size
-  const maxWidth = Math.floor(maxPrinterSize[0] / GRID_UNIT_MM);
-  const maxDepth = Math.floor(maxPrinterSize[1] / GRID_UNIT_MM);
+  // Clamp to max printer size (supports fractional units)
+  const maxWidth = maxPrinterSize[0] / GRID_UNIT_MM;
+  const maxDepth = maxPrinterSize[1] / GRID_UNIT_MM;
   
   width = Math.min(width, maxWidth);
   depth = Math.min(depth, maxDepth);
@@ -65,6 +69,12 @@ const initialScene: GridfinityScene = {
     parameters: initialParams,
     gridSize: initialGridSize,
     maxPrinterSize: initialMaxPrinterSize,
+    drawerSize: {
+      enabled: false,
+      unit: 'mm',
+      width: 0,
+      depth: 0,
+    },
   },
   items: [],
 };

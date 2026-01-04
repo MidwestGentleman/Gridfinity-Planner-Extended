@@ -389,7 +389,7 @@ export async function POST(request: NextRequest) {
             ];
           }
 
-          // Set positioning to center to center the grid within the outer frame
+          // Set positioning: center for X, but Y depends on move_remainder_to_top
           if (posXIdx >= 0) {
             replacements[posXIdx] = [
               /^(\s*)position_grid_in_outer_x\s*=\s*"[^"]+";/m,
@@ -398,9 +398,12 @@ export async function POST(request: NextRequest) {
           }
 
           if (posYIdx >= 0) {
+            // If move_remainder_to_top is enabled, use 'near' to put grid at bottom (remainder at top)
+            // Otherwise, use 'center' to center the grid
+            const positionY = plateParams.move_remainder_to_top ? 'near' : 'center';
             replacements[posYIdx] = [
               /^(\s*)position_grid_in_outer_y\s*=\s*"[^"]+";/m,
-              `$1position_grid_in_outer_y = "center";`
+              `$1position_grid_in_outer_y = "${positionY}";`
             ];
           }
         } else {

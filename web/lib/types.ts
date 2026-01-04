@@ -163,6 +163,7 @@ export interface BaseplateParameters {
   drawer_width: number; // in mm or inches
   drawer_depth: number; // in mm or inches
   center_in_drawer: boolean; // Add thicker border to center grid
+  move_remainder_to_top: boolean; // Move all depth remainder to top (only applies when center_in_drawer is true)
   
   // Base plate options
   Enable_Magnets: boolean;

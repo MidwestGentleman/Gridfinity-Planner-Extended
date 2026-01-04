@@ -15,6 +15,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PRINTER_PRESETS, CUSTOM_PRINTER_ID, getPrinterSelectOptions, getPrinterDisplayName } from '@/lib/printer-presets';
+import { Switch } from '@/components/ui/switch';
+import { calculateDrawerFit } from '@/lib/drawer-calculator';
 
 export default function BaseDimensionsPanel() {
   const scene = useAtomValue(layoutSceneAtom);
@@ -78,20 +80,24 @@ export default function BaseDimensionsPanel() {
   };
 
   const handleGridSizeChange = (axis: 'width' | 'depth', value: number) => {
-    const maxWidth = Math.floor(maxPrinterSize[0] / GRID_UNIT_MM);
-    const maxDepth = Math.floor(maxPrinterSize[1] / GRID_UNIT_MM);
+    const maxWidth = maxPrinterSize[0] / GRID_UNIT_MM;
+    const maxDepth = maxPrinterSize[1] / GRID_UNIT_MM;
     
+    // Support half units (0.5 increments)
     const newSize: [number, number] = [...gridSize];
     if (axis === 'width') {
-      newSize[0] = Math.max(1, Math.min(maxWidth, Math.floor(value)));
+      // Round to nearest 0.5, clamp between 0.5 and maxWidth
+      const rounded = Math.round(value * 2) / 2;
+      newSize[0] = Math.max(0.5, Math.min(maxWidth, rounded));
     } else {
-      newSize[1] = Math.max(1, Math.min(maxDepth, Math.floor(value)));
+      const rounded = Math.round(value * 2) / 2;
+      newSize[1] = Math.max(0.5, Math.min(maxDepth, rounded));
     }
     
     // Update baseplate parameters to match
     const newParams = { ...parameters };
-    newParams.Width = [newSize[0], 0];
-    newParams.Depth = [newSize[1], 0];
+    newParams.Width = [Math.floor(newSize[0]), (newSize[0] % 1) * GRID_UNIT_MM];
+    newParams.Depth = [Math.floor(newSize[1]), (newSize[1] % 1) * GRID_UNIT_MM];
     
     updateBaseplate({ 
       gridSize: newSize,
@@ -101,6 +107,7 @@ export default function BaseDimensionsPanel() {
 
   const gridWidthMM = gridSize[0] * GRID_UNIT_MM;
   const gridDepthMM = gridSize[1] * GRID_UNIT_MM;
+  const drawerSize = scene.baseplate.drawerSize || { enabled: false, unit: 'mm' as const, width: 0, depth: 0 };
 
   return (
     <Card>
@@ -169,7 +176,7 @@ export default function BaseDimensionsPanel() {
         <div className="space-y-3">
           <Label className="text-base font-semibold">Grid Size</Label>
           <p className="text-sm text-muted-foreground">
-            Set the size of your baseplate grid
+            Set the size of your baseplate grid (supports half units)
           </p>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -177,11 +184,11 @@ export default function BaseDimensionsPanel() {
               <Input
                 id="grid-width"
                 type="number"
-                min="1"
-                max={Math.floor(maxPrinterSize[0] / GRID_UNIT_MM)}
-                step="1"
+                min="0.5"
+                max={maxPrinterSize[0] / GRID_UNIT_MM}
+                step="0.5"
                 value={gridSize[0]}
-                onChange={(e) => handleGridSizeChange('width', parseFloat(e.target.value) || 1)}
+                onChange={(e) => handleGridSizeChange('width', parseFloat(e.target.value) || 0.5)}
               />
               <p className="text-xs text-muted-foreground">
                 {gridWidthMM.toFixed(1)} mm
@@ -192,17 +199,148 @@ export default function BaseDimensionsPanel() {
               <Input
                 id="grid-depth"
                 type="number"
-                min="1"
-                max={Math.floor(maxPrinterSize[1] / GRID_UNIT_MM)}
-                step="1"
+                min="0.5"
+                max={maxPrinterSize[1] / GRID_UNIT_MM}
+                step="0.5"
                 value={gridSize[1]}
-                onChange={(e) => handleGridSizeChange('depth', parseFloat(e.target.value) || 1)}
+                onChange={(e) => handleGridSizeChange('depth', parseFloat(e.target.value) || 0.5)}
               />
               <p className="text-xs text-muted-foreground">
                 {gridDepthMM.toFixed(1)} mm
               </p>
             </div>
           </div>
+        </div>
+
+        <Separator />
+
+        {/* Drawer Sizing */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <Label className="text-base font-semibold">Drawer Size</Label>
+              <p className="text-sm text-muted-foreground">
+                Compare grid to drawer dimensions
+              </p>
+            </div>
+            <Switch
+              checked={drawerSize.enabled}
+              onCheckedChange={(checked) => {
+                updateBaseplate({
+                  drawerSize: {
+                    ...drawerSize,
+                    enabled: checked,
+                  },
+                });
+              }}
+            />
+          </div>
+
+          {drawerSize.enabled && (
+            <div className="space-y-3 pt-2">
+              {/* Unit Toggle */}
+              <div className="flex items-center gap-2">
+                <Label className="text-sm">Unit:</Label>
+                <Select
+                  value={drawerSize.unit}
+                  onValueChange={(value: 'mm' | 'inches') => {
+                    updateBaseplate({
+                      drawerSize: {
+                        ...drawerSize,
+                        unit: value,
+                      },
+                    });
+                  }}
+                >
+                  <SelectTrigger className="w-32">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="mm">mm</SelectItem>
+                    <SelectItem value="inches">inches</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Drawer Dimensions */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="drawer-width">Width ({drawerSize.unit})</Label>
+                  <Input
+                    id="drawer-width"
+                    type="number"
+                    min="0"
+                    step={drawerSize.unit === 'mm' ? '1' : '0.1'}
+                    value={drawerSize.width}
+                    onChange={(e) => {
+                      updateBaseplate({
+                        drawerSize: {
+                          ...drawerSize,
+                          width: parseFloat(e.target.value) || 0,
+                        },
+                      });
+                    }}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="drawer-depth">Depth ({drawerSize.unit})</Label>
+                  <Input
+                    id="drawer-depth"
+                    type="number"
+                    min="0"
+                    step={drawerSize.unit === 'mm' ? '1' : '0.1'}
+                    value={drawerSize.depth}
+                    onChange={(e) => {
+                      updateBaseplate({
+                        drawerSize: {
+                          ...drawerSize,
+                          depth: parseFloat(e.target.value) || 0,
+                        },
+                      });
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Drawer Calculation Info */}
+              {drawerSize.width > 0 && drawerSize.depth > 0 && (
+                <div className="pt-2 space-y-2 text-sm">
+                  {(() => {
+                    const calc = calculateDrawerFit(
+                      drawerSize.width,
+                      drawerSize.depth,
+                      drawerSize.unit,
+                      false
+                    );
+                    const drawerWidthMM = calc.drawerWidthMM;
+                    const drawerDepthMM = calc.drawerDepthMM;
+                    return (
+                      <>
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Drawer Size:</span>
+                          <span className="font-medium">
+                            {drawerWidthMM.toFixed(1)} × {drawerDepthMM.toFixed(1)} mm
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Grid Size:</span>
+                          <span className="font-medium">
+                            {gridWidthMM.toFixed(1)} × {gridDepthMM.toFixed(1)} mm
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Difference:</span>
+                          <span className="font-medium">
+                            {(drawerWidthMM - gridWidthMM).toFixed(1)} × {(drawerDepthMM - gridDepthMM).toFixed(1)} mm
+                          </span>
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <Separator />

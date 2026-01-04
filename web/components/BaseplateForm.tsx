@@ -367,6 +367,22 @@ export default function BaseplateForm({
                     />
                   </div>
 
+                  {parameters.center_in_drawer && (
+                    <div className="flex items-center justify-between pt-2 border-t">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="move_remainder_to_top">Move Remainder to Top</Label>
+                        <p className="text-sm text-muted-foreground">
+                          Place all depth remainder space at the top instead of centering. Only applies to depth measurement.
+                        </p>
+                      </div>
+                      <Switch
+                        id="move_remainder_to_top"
+                        checked={parameters.move_remainder_to_top}
+                        onCheckedChange={(checked) => updateParameter('move_remainder_to_top', checked)}
+                      />
+                    </div>
+                  )}
+
                   {drawerCalculation && (
                     <div className="space-y-4 pt-4 border-t">
                       <div className="flex items-center gap-2">
