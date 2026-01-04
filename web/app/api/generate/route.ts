@@ -332,6 +332,38 @@ export async function POST(request: NextRequest) {
         [/^(\s*)position_grid_in_outer_y\s*=\s*"[^"]+";/m, `$1position_grid_in_outer_y = "${plateParams.position_grid_in_outer_y}";`]
       );
 
+      // Handle half-grid positioning
+      // Check if Width or Depth has a half unit
+      // Half unit can be: [5.5, 0] (fractional grid units) or [5, 21] (21mm = half grid unit)
+      const HALF_GRID_MM = 21;
+      const hasHalfWidth = plateParams.Width[0] % 1 !== 0 || plateParams.Width[1] === HALF_GRID_MM;
+      const hasHalfDepth = plateParams.Depth[0] % 1 !== 0 || plateParams.Depth[1] === HALF_GRID_MM;
+
+      if (hasHalfWidth || hasHalfDepth) {
+        // Find position_fill_grid replacements
+        const posFillXIdx = replacements.findIndex(r => r[0].source.includes('position_fill_grid_x'));
+        const posFillYIdx = replacements.findIndex(r => r[0].source.includes('position_fill_grid_y'));
+
+        // Map half-grid position to OpenSCAD position_fill_grid values:
+        // - "left" / "bottom" = "near" (at start)
+        // - "right" / "top" = "far" (at end)
+        if (hasHalfWidth && posFillXIdx >= 0) {
+          const positionX = plateParams.half_grid_position_width === 'left' ? 'near' : 'far';
+          replacements[posFillXIdx] = [
+            /^(\s*)position_fill_grid_x\s*=\s*"[^"]+";/m,
+            `$1position_fill_grid_x = "${positionX}";`
+          ];
+        }
+
+        if (hasHalfDepth && posFillYIdx >= 0) {
+          const positionY = plateParams.half_grid_position_depth === 'bottom' ? 'near' : 'far';
+          replacements[posFillYIdx] = [
+            /^(\s*)position_fill_grid_y\s*=\s*"[^"]+";/m,
+            `$1position_fill_grid_y = "${positionY}";`
+          ];
+        }
+      }
+
       // Handle drawer sizing - ONLY if explicitly enabled
       // This feature is optional and should not affect normal baseplate generation
       if (plateParams.drawer_sizing_enabled && plateParams.drawer_width > 0 && plateParams.drawer_depth > 0) {

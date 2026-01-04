@@ -164,6 +164,8 @@ export interface BaseplateParameters {
   drawer_depth: number; // in mm or inches
   center_in_drawer: boolean; // Add thicker border to center grid
   move_remainder_to_top: boolean; // Move all depth remainder to top (only applies when center_in_drawer is true)
+  half_grid_position_depth: 'top' | 'bottom'; // Where to place half-grid row for depth (top or bottom)
+  half_grid_position_width: 'left' | 'right'; // Where to place half-grid column for width (left or right)
   
   // Base plate options
   Enable_Magnets: boolean;

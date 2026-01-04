@@ -168,6 +168,8 @@ export const DEFAULT_BASEPLATE_PARAMS: BaseplateParameters = {
   drawer_depth: 0,
   center_in_drawer: false,
   move_remainder_to_top: false,
+  half_grid_position_depth: 'bottom' as const,
+  half_grid_position_width: 'left' as const,
   Enable_Magnets: false,
   Magnet_Size: [6.5, 2.4] as [number, number],
   Magnet_Z_Offset: 0,

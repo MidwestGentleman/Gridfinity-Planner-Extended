@@ -300,7 +300,14 @@ export default function BaseplateForm({
                 <Switch
                   id="drawer_sizing_enabled"
                   checked={parameters.drawer_sizing_enabled}
-                  onCheckedChange={(checked) => updateParameter('drawer_sizing_enabled', checked)}
+                  onCheckedChange={(checked) => {
+                    updateParameter('drawer_sizing_enabled', checked);
+                    // When enabling drawer sizing, set defaults: inches unit and center grid
+                    if (checked) {
+                      updateParameter('drawer_size_unit', 'inches');
+                      updateParameter('center_in_drawer', true);
+                    }
+                  }}
                 />
               </div>
 
@@ -439,6 +446,75 @@ export default function BaseplateForm({
                               </Button>
                             </AlertDescription>
                           </Alert>
+                        )}
+
+                        {/* Half-Grid Position Controls - Show when half-grid units are present */}
+                        {parameters.drawer_sizing_enabled && (
+                          <>
+                            {/* Check if current Width has a half unit */}
+                            {(() => {
+                              // Check if Width or Depth has a half unit
+                              // Half unit can be: [5.5, 0] (fractional grid units) or [5, 21] (21mm = half grid unit)
+                              const HALF_GRID_MM = 21;
+                              const hasHalfWidth = parameters.Width[0] % 1 !== 0 || parameters.Width[1] === HALF_GRID_MM;
+                              const hasHalfDepth = parameters.Depth[0] % 1 !== 0 || parameters.Depth[1] === HALF_GRID_MM;
+                              
+                              if (!hasHalfWidth && !hasHalfDepth) return null;
+                              
+                              return (
+                                <div className="space-y-3 pt-2 border-t">
+                                  <Label className="text-sm font-semibold">Half-Grid Position</Label>
+                                  <p className="text-xs text-muted-foreground">
+                                    Choose where to place half-size rows/columns
+                                  </p>
+                                  <div className="grid grid-cols-2 gap-4">
+                                    {hasHalfWidth && (
+                                      <div className="space-y-2">
+                                        <Label htmlFor="half_grid_position_width" className="text-xs">
+                                          Width Half-Grid Position
+                                        </Label>
+                                        <Select
+                                          value={parameters.half_grid_position_width}
+                                          onValueChange={(value: 'left' | 'right') =>
+                                            updateParameter('half_grid_position_width', value)
+                                          }
+                                        >
+                                          <SelectTrigger id="half_grid_position_width">
+                                            <SelectValue />
+                                          </SelectTrigger>
+                                          <SelectContent>
+                                            <SelectItem value="left">Left</SelectItem>
+                                            <SelectItem value="right">Right</SelectItem>
+                                          </SelectContent>
+                                        </Select>
+                                      </div>
+                                    )}
+                                    {hasHalfDepth && (
+                                      <div className="space-y-2">
+                                        <Label htmlFor="half_grid_position_depth" className="text-xs">
+                                          Depth Half-Grid Position
+                                        </Label>
+                                        <Select
+                                          value={parameters.half_grid_position_depth}
+                                          onValueChange={(value: 'top' | 'bottom') =>
+                                            updateParameter('half_grid_position_depth', value)
+                                          }
+                                        >
+                                          <SelectTrigger id="half_grid_position_depth">
+                                            <SelectValue />
+                                          </SelectTrigger>
+                                          <SelectContent>
+                                            <SelectItem value="bottom">Bottom</SelectItem>
+                                            <SelectItem value="top">Top</SelectItem>
+                                          </SelectContent>
+                                        </Select>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })()}
+                          </>
                         )}
 
                         {parameters.center_in_drawer && drawerCalculation && (
