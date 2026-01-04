@@ -8,17 +8,36 @@ Welcome to the Gridfinity Extended OpenSCAD project! This is a recreation of Zac
 - Extension patterns for further personalization and modularity.
 
 ## Getting Started
-**Gridfinity Extended** is a set of OpenSCAD scripts for generating gridfinity related 3d models. There are two main ways to use the scripts. 
-- There is the official online customiser hosted at [makerworld](https://makerworld.com/en/models/481168-gridfinity-extended#profileId-1037829). 
-- Alternatively you can download and run the scripts locally.
+**Gridfinity Extended** is a set of OpenSCAD scripts for generating gridfinity related 3d models. There are three main ways to use the scripts:
 
-### Option 1: Online customiser
+### Option 1: Web Application (Recommended)
+A modern web-based interface is available in the `web/` directory. This provides a user-friendly interface for configuring all model parameters and generating STL files directly from your browser.
+
+**Features:**
+- ✅ All 5 model types (Basic Cup, Baseplate, Tray, Item Holder, Drawers)
+- ✅ Complete parameter configuration for Basic Cup (74+ parameters)
+- ✅ Real-time parameter validation
+- ✅ Drawer sizing and centering for baseplates
+- ✅ STL file generation and download
+- ✅ Modern, responsive UI built with Next.js, Tailwind CSS, and shadcn/ui
+
+**Quick Start:**
+```bash
+cd web
+npm install
+npm run dev
+```
+Then open [http://localhost:3000](http://localhost:3000) in your browser.
+
+See [web/README.md](./web/README.md) for detailed documentation.
+
+### Option 2: Online Customiser (MakerWorld)
 You can also use the online version of this project hosted on [MakerWorld](https://makerworld.com). This option allows you to quickly experiment with the models without downloading anything. 
 The scripts uploaded to are fully featured and supported. I keep these updated with the latest version from GitHub.<br>
 - Link: https://makerworld.com/en/models/481168-gridfinity-extended#profileId-1037829
 
-### Option 2: Running locally
-Running locally is how I recommend running the scripts. The scripts run faster and you can save your configuration. However but it does require you download and install the OpenSCAD software on your local machine.
+### Option 3: Running locally (OpenSCAD)
+Running the OpenSCAD scripts directly gives you the most control and fastest performance. The scripts run faster and you can save your configuration. However, it does require you download and install the OpenSCAD software on your local machine.
 
 1. Install OpenSCAD. This project relies on features available in the **OpenSCAD Developer Version**. Make sure to download it from [OpenSCAD Developer Version](https://openscad.org/downloads.html#snapshots).
 
