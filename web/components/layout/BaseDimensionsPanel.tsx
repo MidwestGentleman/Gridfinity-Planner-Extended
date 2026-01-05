@@ -157,8 +157,11 @@ export default function BaseDimensionsPanel() {
                     type="number"
                     min={GRID_UNIT_MM}
                     step="1"
-                    value={maxPrinterSize[1]}
-                    onChange={(e) => handleMaxPrinterSizeChange('depth', parseFloat(e.target.value) || GRID_UNIT_MM)}
+                    value={maxPrinterSize[1] === 0 ? '' : maxPrinterSize[1]}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      handleMaxPrinterSizeChange('depth', value === '' ? GRID_UNIT_MM : (parseFloat(value) || GRID_UNIT_MM));
+                    }}
                   />
                 </div>
               </div>
@@ -187,8 +190,11 @@ export default function BaseDimensionsPanel() {
                 min="0.5"
                 max={maxPrinterSize[0] / GRID_UNIT_MM}
                 step="0.5"
-                value={gridSize[0]}
-                onChange={(e) => handleGridSizeChange('width', parseFloat(e.target.value) || 0.5)}
+                value={gridSize[0] === 0 ? '' : gridSize[0]}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  handleGridSizeChange('width', value === '' ? 0.5 : (parseFloat(value) || 0.5));
+                }}
               />
               <p className="text-xs text-muted-foreground">
                 {gridWidthMM.toFixed(1)} mm
@@ -202,8 +208,11 @@ export default function BaseDimensionsPanel() {
                 min="0.5"
                 max={maxPrinterSize[1] / GRID_UNIT_MM}
                 step="0.5"
-                value={gridSize[1]}
-                onChange={(e) => handleGridSizeChange('depth', parseFloat(e.target.value) || 0.5)}
+                value={gridSize[1] === 0 ? '' : gridSize[1]}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  handleGridSizeChange('depth', value === '' ? 0.5 : (parseFloat(value) || 0.5));
+                }}
               />
               <p className="text-xs text-muted-foreground">
                 {gridDepthMM.toFixed(1)} mm
@@ -271,12 +280,13 @@ export default function BaseDimensionsPanel() {
                     type="number"
                     min="0"
                     step={drawerSize.unit === 'mm' ? '1' : '0.1'}
-                    value={drawerSize.width}
+                    value={drawerSize.width === 0 ? '' : drawerSize.width}
                     onChange={(e) => {
+                      const value = e.target.value;
                       updateBaseplate({
                         drawerSize: {
                           ...drawerSize,
-                          width: parseFloat(e.target.value) || 0,
+                          width: value === '' ? 0 : (parseFloat(value) || 0),
                         },
                       });
                     }}
@@ -289,12 +299,13 @@ export default function BaseDimensionsPanel() {
                     type="number"
                     min="0"
                     step={drawerSize.unit === 'mm' ? '1' : '0.1'}
-                    value={drawerSize.depth}
+                    value={drawerSize.depth === 0 ? '' : drawerSize.depth}
                     onChange={(e) => {
+                      const value = e.target.value;
                       updateBaseplate({
                         drawerSize: {
                           ...drawerSize,
-                          depth: parseFloat(e.target.value) || 0,
+                          depth: value === '' ? 0 : (parseFloat(value) || 0),
                         },
                       });
                     }}

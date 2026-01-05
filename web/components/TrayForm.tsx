@@ -49,7 +49,7 @@ export default function TrayForm({
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <Label htmlFor="width">Width (Grid Units)</Label>
+                  <Label htmlFor="width">Width (42mm Units)</Label>
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger>
@@ -71,10 +71,12 @@ export default function TrayForm({
                     updateParameter('width', [parseFloat(e.target.value) || 0, parameters.width[1]])
                   }
                 />
-                <p className="text-xs text-muted-foreground">1 unit = 42mm</p>
+                <p className="text-xs text-muted-foreground">
+                  {((parameters.width[0] || 0) * 42 + (parameters.width[1] || 0)).toFixed(1)}mm
+                </p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="depth">Depth (Grid Units)</Label>
+                <Label htmlFor="depth">Depth (42mm Units)</Label>
                 <Input
                   id="depth"
                   type="number"
@@ -85,10 +87,12 @@ export default function TrayForm({
                     updateParameter('depth', [parseFloat(e.target.value) || 0, parameters.depth[1]])
                   }
                 />
-                <p className="text-xs text-muted-foreground">1 unit = 42mm</p>
+                <p className="text-xs text-muted-foreground">
+                  {((parameters.depth[0] || 0) * 42 + (parameters.depth[1] || 0)).toFixed(1)}mm
+                </p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="height">Height (Grid Units)</Label>
+                <Label htmlFor="height">Height (7mm Units)</Label>
                 <Input
                   id="height"
                   type="number"
@@ -99,7 +103,9 @@ export default function TrayForm({
                     updateParameter('height', [parseFloat(e.target.value) || 0, parameters.height[1]])
                   }
                 />
-                <p className="text-xs text-muted-foreground">1 unit = 7mm</p>
+                <p className="text-xs text-muted-foreground">
+                  {((parameters.height[0] || 0) * 7 + (parameters.height[1] || 0)).toFixed(1)}mm
+                </p>
               </div>
             </div>
 
@@ -262,6 +268,21 @@ export default function TrayForm({
                   </div>
                 </div>
               )}
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <Label htmlFor="half_pitch">Half Pitch</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Subdivide bottom pads to allow half-cell offsets
+                  </p>
+                </div>
+                <Switch
+                  id="half_pitch"
+                  checked={parameters.half_pitch}
+                  onCheckedChange={(checked) =>
+                    updateParameter('half_pitch', checked)
+                  }
+                />
+              </div>
             </div>
           </TabsContent>
         </Tabs>

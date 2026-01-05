@@ -50,6 +50,21 @@ export default function BaseplateForm({
     onParametersChange({ ...parameters, [key]: value });
   };
 
+  // Helper to handle number input changes - allows empty string for clearing
+  const handleNumberChange = (
+    value: string,
+    callback: (num: number) => void
+  ) => {
+    if (value === '' || value === '-') {
+      callback(0);
+    } else {
+      const num = parseFloat(value);
+      if (!isNaN(num)) {
+        callback(num);
+      }
+    }
+  };
+
   const getFieldError = (fieldName: string): string | undefined => {
     return validationErrors.find(e => e.field === fieldName)?.message;
   };
@@ -126,7 +141,7 @@ export default function BaseplateForm({
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <Label htmlFor="Width">Width (Grid Units)</Label>
+                  <Label htmlFor="Width">Width (42mm Units)</Label>
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger>
@@ -152,21 +167,27 @@ export default function BaseplateForm({
                 {getFieldError('Width') && (
                   <p className="text-xs text-destructive">{getFieldError('Width')}</p>
                 )}
-                <p className="text-xs text-muted-foreground">1 unit = 42mm</p>
+                <p className="text-xs text-muted-foreground">
+                  {(parameters.Width[0] * 42 + parameters.Width[1]).toFixed(1)}mm
+                </p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="Depth">Depth (Grid Units)</Label>
+                <Label htmlFor="Depth">Depth (42mm Units)</Label>
                 <Input
                   id="Depth"
                   type="number"
                   step="0.5"
                   min="0.5"
-                  value={parameters.Depth[0]}
-                  onChange={(e) =>
-                    updateParameter('Depth', [parseFloat(e.target.value) || 0, parameters.Depth[1]])
-                  }
+                  value={parameters.Depth[0] === 0 ? '' : parameters.Depth[0]}
+                  onChange={(e) => {
+                    handleNumberChange(e.target.value, (num) => {
+                      updateParameter('Depth', [num, parameters.Depth[1]]);
+                    });
+                  }}
                 />
-                <p className="text-xs text-muted-foreground">1 unit = 42mm</p>
+                <p className="text-xs text-muted-foreground">
+                  {((parameters.Depth[0] || 0) * 42 + (parameters.Depth[1] || 0)).toFixed(1)}mm
+                </p>
               </div>
             </div>
 
@@ -229,10 +250,12 @@ export default function BaseplateForm({
                   step="0.01"
                   min="0"
                   max="3.75"
-                  value={parameters.plate_corner_radius}
-                  onChange={(e) =>
-                    updateParameter('plate_corner_radius', parseFloat(e.target.value) || 0)
-                  }
+                  value={parameters.plate_corner_radius === 0 ? '' : parameters.plate_corner_radius}
+                  onChange={(e) => {
+                    handleNumberChange(e.target.value, (num) => {
+                      updateParameter('plate_corner_radius', num);
+                    });
+                  }}
                   className={getFieldError('plate_corner_radius') ? 'border-destructive' : ''}
                 />
                 {getFieldError('plate_corner_radius') && (
@@ -246,30 +269,37 @@ export default function BaseplateForm({
               <h4 className="font-medium">Outer Dimensions (Optional)</h4>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="outer_Width">Outer Width (Grid Units)</Label>
+                  <Label htmlFor="outer_Width">Outer Width (42mm Units)</Label>
                   <Input
                     id="outer_Width"
                     type="number"
                     step="0.5"
                     min="0"
-                    value={parameters.outer_Width[0]}
-                    onChange={(e) =>
-                      updateParameter('outer_Width', [parseFloat(e.target.value) || 0, parameters.outer_Width[1]])
-                    }
+                    value={parameters.outer_Width[0] === 0 ? '' : parameters.outer_Width[0]}
+                    onChange={(e) => {
+                      handleNumberChange(e.target.value, (num) => {
+                        updateParameter('outer_Width', [num, parameters.outer_Width[1]]);
+                      });
+                    }}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="outer_Depth">Outer Depth (Grid Units)</Label>
+                  <Label htmlFor="outer_Depth">Outer Depth (42mm Units)</Label>
                   <Input
                     id="outer_Depth"
                     type="number"
                     step="0.5"
                     min="0"
-                    value={parameters.outer_Depth[0]}
-                    onChange={(e) =>
-                      updateParameter('outer_Depth', [parseFloat(e.target.value) || 0, parameters.outer_Depth[1]])
-                    }
+                    value={parameters.outer_Depth[0] === 0 ? '' : parameters.outer_Depth[0]}
+                    onChange={(e) => {
+                      handleNumberChange(e.target.value, (num) => {
+                        updateParameter('outer_Depth', [num, parameters.outer_Depth[1]]);
+                      });
+                    }}
                   />
+                  <p className="text-xs text-muted-foreground">
+                    {((parameters.outer_Depth[0] || 0) * 42 + (parameters.outer_Depth[1] || 0)).toFixed(1)}mm
+                  </p>
                 </div>
               </div>
               <div className="space-y-2">
@@ -279,10 +309,12 @@ export default function BaseplateForm({
                   type="number"
                   step="0.1"
                   min="0"
-                  value={parameters.outer_Height}
-                  onChange={(e) =>
-                    updateParameter('outer_Height', parseFloat(e.target.value) || 0)
-                  }
+                  value={parameters.outer_Height === 0 ? '' : parameters.outer_Height}
+                  onChange={(e) => {
+                    handleNumberChange(e.target.value, (num) => {
+                      updateParameter('outer_Height', num);
+                    });
+                  }}
                 />
               </div>
             </div>
@@ -301,11 +333,17 @@ export default function BaseplateForm({
                   id="drawer_sizing_enabled"
                   checked={parameters.drawer_sizing_enabled}
                   onCheckedChange={(checked) => {
-                    updateParameter('drawer_sizing_enabled', checked);
-                    // When enabling drawer sizing, set defaults: inches unit and center grid
+                    // Batch all updates into a single call to avoid state conflicts
                     if (checked) {
-                      updateParameter('drawer_size_unit', 'inches');
-                      updateParameter('center_in_drawer', true);
+                      // When enabling drawer sizing, set defaults: inches unit and center grid
+                      onParametersChange({
+                        ...parameters,
+                        drawer_sizing_enabled: true,
+                        drawer_size_unit: 'inches',
+                        center_in_drawer: true,
+                      });
+                    } else {
+                      updateParameter('drawer_sizing_enabled', false);
                     }
                   }}
                 />
@@ -339,10 +377,12 @@ export default function BaseplateForm({
                         type="number"
                         step="0.1"
                         min="0"
-                        value={parameters.drawer_width}
-                        onChange={(e) =>
-                          updateParameter('drawer_width', parseFloat(e.target.value) || 0)
-                        }
+                        value={parameters.drawer_width === 0 ? '' : parameters.drawer_width}
+                        onChange={(e) => {
+                          handleNumberChange(e.target.value, (num) => {
+                            updateParameter('drawer_width', num);
+                          });
+                        }}
                       />
                     </div>
                     <div className="space-y-2">
@@ -352,10 +392,12 @@ export default function BaseplateForm({
                         type="number"
                         step="0.1"
                         min="0"
-                        value={parameters.drawer_depth}
-                        onChange={(e) =>
-                          updateParameter('drawer_depth', parseFloat(e.target.value) || 0)
-                        }
+                        value={parameters.drawer_depth === 0 ? '' : parameters.drawer_depth}
+                        onChange={(e) => {
+                          handleNumberChange(e.target.value, (num) => {
+                            updateParameter('drawer_depth', num);
+                          });
+                        }}
                       />
                     </div>
                   </div>

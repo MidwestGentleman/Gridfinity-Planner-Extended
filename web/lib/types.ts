@@ -38,6 +38,7 @@ export interface BasicCupParameters {
   magnet_easy_release: 'off' | 'auto' | 'inner' | 'outer';
   floor_thickness: number;
   efficient_floor: 'off' | 'on' | 'rounded' | 'smooth';
+  half_pitch: boolean;
   flat_base: 'off' | 'gridfinity' | 'rounded';
   
   // Label options
@@ -204,6 +205,7 @@ export interface TrayParameters {
   magnet_size: [number, number];
   enable_screws: boolean;
   screw_size: [number, number];
+  half_pitch: boolean;
 }
 
 export interface ItemHolderParameters {
@@ -239,6 +241,7 @@ export interface ItemHolderParameters {
   headroom: number;
   enable_magnets: boolean;
   magnet_size: [number, number];
+  half_pitch: boolean;
 }
 
 export interface DrawersParameters {

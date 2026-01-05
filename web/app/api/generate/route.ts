@@ -48,6 +48,7 @@ export async function POST(request: NextRequest) {
         [/^(\s*)magnet_easy_release\s*=\s*"[^"]+";/m, `$1magnet_easy_release = "${cupParams.magnet_easy_release}";`],
         [/^(\s*)floor_thickness\s*=\s*[^;]+;/m, `$1floor_thickness = ${cupParams.floor_thickness};`],
         [/^(\s*)efficient_floor\s*=\s*"[^"]+";/m, `$1efficient_floor = "${cupParams.efficient_floor}";`],
+        [/^(\s*)half_pitch\s*=\s*\w+;/m, `$1half_pitch = ${cupParams.half_pitch};`],
         [/^(\s*)flat_base\s*=\s*"[^"]+";/m, `$1flat_base = "${cupParams.flat_base}";`],
         // Label options
         [/^(\s*)label_style\s*=\s*"[^"]+";/m, `$1label_style = "${cupParams.label_style}";`],
@@ -162,6 +163,7 @@ export async function POST(request: NextRequest) {
         [/^(\s*)magnet_size\s*=\s*\[[^\]]+\];/m, `$1magnet_size = [${trayParams.magnet_size[0]}, ${trayParams.magnet_size[1]}];`],
         [/^(\s*)enable_screws\s*=\s*\w+;/m, `$1enable_screws = ${trayParams.enable_screws};`],
         [/^(\s*)screw_size\s*=\s*\[[^\]]+\];/m, `$1screw_size = [${trayParams.screw_size[0]}, ${trayParams.screw_size[1]}];`],
+        [/^(\s*)half_pitch\s*=\s*\w+;/m, `$1half_pitch = ${trayParams.half_pitch};`],
       ];
     } else if (modelType === 'item_holder') {
       scadFilePath = join(process.cwd(), '..', 'gridfinity_item_holder.scad');
@@ -200,6 +202,7 @@ export async function POST(request: NextRequest) {
         // Base features
         [/^(\s*)enable_magnets\s*=\s*\w+;/m, `$1enable_magnets = ${itemParams.enable_magnets};`],
         [/^(\s*)magnet_size\s*=\s*\[[^\]]+\];/m, `$1magnet_size = [${itemParams.magnet_size[0]}, ${itemParams.magnet_size[1]}];`],
+        [/^(\s*)half_pitch\s*=\s*\w+;/m, `$1half_pitch = ${itemParams.half_pitch};`],
       ];
     } else if (modelType === 'drawers') {
       scadFilePath = join(process.cwd(), '..', 'gridfinity_drawers.scad');

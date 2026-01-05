@@ -61,6 +61,7 @@ export const DEFAULT_BASIC_CUP_PARAMS: BasicCupParameters = {
   magnet_easy_release: 'auto' as const,
   floor_thickness: 0.7,
   efficient_floor: 'off' as const,
+  half_pitch: true,
   flat_base: 'off' as const,
   label_style: 'disabled' as const,
   label_position: 'left' as const,
@@ -201,6 +202,7 @@ export const DEFAULT_TRAY_PARAMS: TrayParameters = {
   magnet_size: [6.5, 2.4] as [number, number],
   enable_screws: false,
   screw_size: [3, 6] as [number, number],
+  half_pitch: true,
 };
 
 export const DEFAULT_ITEM_HOLDER_PARAMS: ItemHolderParameters = {
@@ -233,6 +235,7 @@ export const DEFAULT_ITEM_HOLDER_PARAMS: ItemHolderParameters = {
   headroom: 0.8,
   enable_magnets: false,
   magnet_size: [6.5, 2.4] as [number, number],
+  half_pitch: true,
 };
 
 export const DEFAULT_DRAWERS_PARAMS: DrawersParameters = {

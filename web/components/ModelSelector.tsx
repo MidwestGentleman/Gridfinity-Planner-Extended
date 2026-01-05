@@ -36,13 +36,13 @@ export default function ModelSelector({ selectedModel, onModelChange }: ModelSel
             <Button
               key={model.id}
               variant={selectedModel === model.id ? 'default' : 'outline'}
-              className="w-full justify-start"
+              className="w-full justify-start h-16 py-3 px-4 !whitespace-normal"
               onClick={() => onModelChange(model.id)}
             >
-              <Icon className="h-5 w-5" />
-              <div className="ml-3 text-left">
-                <div className="font-medium">{model.name}</div>
-                <div className="text-xs text-muted-foreground">{model.description}</div>
+              <Icon className="h-5 w-5 flex-shrink-0 mt-0.5" />
+              <div className="ml-3 text-left flex-1 min-w-0">
+                <div className="font-medium whitespace-normal">{model.name}</div>
+                <div className="text-xs text-muted-foreground whitespace-normal break-words">{model.description}</div>
               </div>
             </Button>
           );

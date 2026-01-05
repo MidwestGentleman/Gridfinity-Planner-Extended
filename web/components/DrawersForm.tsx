@@ -68,7 +68,7 @@ export default function DrawersForm({
 
               <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="drawer_inner_width">Inner Width (Grid Units)</Label>
+                  <Label htmlFor="drawer_inner_width">Inner Width (42mm Units)</Label>
                   <Input
                     id="drawer_inner_width"
                     type="number"
@@ -79,9 +79,12 @@ export default function DrawersForm({
                       updateParameter('drawer_inner_width', parseFloat(e.target.value) || 1)
                     }
                   />
+                  <p className="text-xs text-muted-foreground">
+                    {(parameters.drawer_inner_width * 42).toFixed(1)}mm
+                  </p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="drawer_inner_depth">Inner Depth (Grid Units)</Label>
+                  <Label htmlFor="drawer_inner_depth">Inner Depth (42mm Units)</Label>
                   <Input
                     id="drawer_inner_depth"
                     type="number"
@@ -92,9 +95,12 @@ export default function DrawersForm({
                       updateParameter('drawer_inner_depth', parseFloat(e.target.value) || 1)
                     }
                   />
+                  <p className="text-xs text-muted-foreground">
+                    {(parameters.drawer_inner_depth * 42).toFixed(1)}mm
+                  </p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="drawer_inner_height">Inner Height (Grid Units)</Label>
+                  <Label htmlFor="drawer_inner_height">Inner Height (7mm Units)</Label>
                   <Input
                     id="drawer_inner_height"
                     type="number"
@@ -105,6 +111,9 @@ export default function DrawersForm({
                       updateParameter('drawer_inner_height', parseFloat(e.target.value) || 1)
                     }
                   />
+                  <p className="text-xs text-muted-foreground">
+                    {(parameters.drawer_inner_height * 7).toFixed(1)}mm
+                  </p>
                 </div>
               </div>
 

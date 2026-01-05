@@ -166,7 +166,7 @@ export default function SilverwareForm({ parameters, onParametersChange }: Silve
               <Label htmlFor="height">Height</Label>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <Label htmlFor="height_grid" className="text-xs">Grid Units</Label>
+                  <Label htmlFor="height_grid" className="text-xs">7mm Units</Label>
                   <Input
                     id="height_grid"
                     type="number"
@@ -190,6 +190,9 @@ export default function SilverwareForm({ parameters, onParametersChange }: Silve
                   />
                 </div>
               </div>
+              <p className="text-xs text-muted-foreground">
+                {((parameters.height[0] || 0) * 7 + (parameters.height[1] || 0)).toFixed(1)}mm
+              </p>
             </div>
 
             <div className="space-y-2">
