@@ -7,6 +7,7 @@ import LayoutToolbar from '@/components/layout/LayoutToolbar';
 import ItemPalette from '@/components/layout/ItemPalette';
 import ItemProperties from '@/components/layout/ItemProperties';
 import BaseDimensionsPanel from '@/components/layout/BaseDimensionsPanel';
+import GridSummaryPanel from '@/components/layout/GridSummaryPanel';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 
@@ -37,8 +38,9 @@ export default function LayoutPage() {
       {/* Three Column Layout */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar - Base Dimensions */}
-        <aside className="w-80 border-r overflow-y-auto p-4">
+        <aside className="w-80 border-r overflow-y-auto p-4 space-y-4">
           <BaseDimensionsPanel />
+          <GridSummaryPanel />
         </aside>
 
         {/* Center - 3D Canvas */}

@@ -2,7 +2,11 @@
 
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { GRID_UNIT_MM } from '@/lib/layout-state-separate';
+import {
+  GRID_UNIT_MM,
+  layoutPlacementsAtom,
+} from '@/lib/layout-state-separate';
+import { useAtomValue } from 'jotai';
 
 interface GridfinityGridProps {
   size: [number, number]; // [width, depth] in grid units
@@ -10,6 +14,7 @@ interface GridfinityGridProps {
 
 export default function GridfinityGrid({ size }: GridfinityGridProps) {
   const [width, depth] = size;
+  const placements = useAtomValue(layoutPlacementsAtom);
 
   // Create grid lines geometry
   const gridLinesGeometry = useMemo(() => {
@@ -28,7 +33,10 @@ export default function GridfinityGrid({ size }: GridfinityGridProps) {
       positions.push(width * GRID_UNIT_MM, 0.1, z * GRID_UNIT_MM);
     }
 
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(positions, 3)
+    );
     return geometry;
   }, [width, depth]);
 
@@ -39,23 +47,37 @@ export default function GridfinityGrid({ size }: GridfinityGridProps) {
         <lineBasicMaterial color="#94a3b8" opacity={0.3} transparent />
       </lineSegments>
 
-      {/* Grid cell highlights (optional - for hover feedback) */}
-      {Array.from({ length: width * depth }, (_, i) => {
-        const x = i % width;
-        const z = Math.floor(i / width);
-        // Position at grid cell edge, not center (bins sit inside cells)
+      {/* Printable batch overlays (apply to grid area, not base) */}
+      {placements.placedGrids.map((block, idx) => {
+        const blockWidth = block.x * GRID_UNIT_MM;
+        const blockDepth = block.y * GRID_UNIT_MM;
+        // Position at the center of the block (planeGeometry is centered by default)
+        // block.position is in grid units, so multiply by GRID_UNIT_MM to get mm
+        const posX = block.position.x * GRID_UNIT_MM + blockWidth / 2;
+        const posZ = block.position.y * GRID_UNIT_MM + blockDepth / 2;
+        const colorPalette = [
+          '#60a5fa',
+          '#f97316',
+          '#22c55e',
+          '#a855f7',
+          '#ef4444',
+          '#14b8a6',
+        ];
+        const color = colorPalette[idx % colorPalette.length];
         return (
           <mesh
-            key={i}
-            position={[x * GRID_UNIT_MM, 0.05, z * GRID_UNIT_MM]}
-            rotation={[-Math.PI / 2, 0, 0]}
+            key={`placement-${idx}`}
+            position={[posX, 0.15, posZ]} // Slightly above grid lines (y=0.1)
+            rotation={[-Math.PI / 2, 0, 0]} // Rotate to be horizontal
           >
-            <planeGeometry args={[GRID_UNIT_MM, GRID_UNIT_MM]} />
+            <planeGeometry args={[blockWidth, blockDepth]} />
             <meshStandardMaterial
-              color="#e2e8f0"
-              opacity={0.1}
+              color={color}
+              opacity={0.35}
               transparent
-              side={2} // DoubleSide
+              side={THREE.DoubleSide}
+              emissive={color}
+              emissiveIntensity={0.1}
             />
           </mesh>
         );
@@ -63,4 +85,3 @@ export default function GridfinityGrid({ size }: GridfinityGridProps) {
     </group>
   );
 }
-

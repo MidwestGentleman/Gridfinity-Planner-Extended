@@ -1,7 +1,7 @@
 'use client';
 
 import { useAtomValue, useSetAtom } from 'jotai';
-import { layoutSelectedItemAtom, layoutUpdateItemAtom, layoutRemoveItemAtom } from '@/lib/layout-state-separate';
+import { layoutSelectedItemAtom, layoutUpdateItemAtom, layoutRemoveItemAtom, layoutSceneAtom, layoutSelectItemAtom } from '@/lib/layout-state-separate';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,11 +11,43 @@ import ParameterForm from '@/components/ParameterForm';
 
 export default function ItemProperties() {
   const selectedItem = useAtomValue(layoutSelectedItemAtom);
+  const scene = useAtomValue(layoutSceneAtom);
   const updateItem = useSetAtom(layoutUpdateItemAtom);
   const removeItem = useSetAtom(layoutRemoveItemAtom);
+  const selectItem = useSetAtom(layoutSelectItemAtom);
 
   if (!selectedItem) {
-    return null; // Don't render anything when no item is selected
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Items</CardTitle>
+          <CardDescription>Select an item to edit or remove</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {scene.items.length === 0 && (
+            <p className="text-sm text-muted-foreground">No items added yet.</p>
+          )}
+          {scene.items.map((item) => (
+            <div
+              key={item.id}
+              className="flex items-center justify-between rounded-md border px-3 py-2 text-sm"
+            >
+              <div className="flex flex-col">
+                <span className="font-medium">{item.type.replace('_', ' ')}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button size="sm" variant="outline" onClick={() => selectItem(item.id)}>
+                  Select
+                </Button>
+                <Button size="sm" variant="destructive" onClick={() => removeItem(item.id)}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    );
   }
 
   const handleParameterChange = (newParams: typeof selectedItem.parameters) => {
@@ -58,51 +90,6 @@ export default function ItemProperties() {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Position Controls */}
-        <div className="space-y-2 p-4 border rounded-md">
-          <Label className="text-base font-semibold">Position</Label>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="position-x">X (Grid Units)</Label>
-              <Input
-                id="position-x"
-                type="number"
-                min="0"
-                value={selectedItem.position[0]}
-                onChange={(e) => handlePositionChange('x', parseInt(e.target.value) || 0)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="position-y">Y (Grid Units)</Label>
-              <Input
-                id="position-y"
-                type="number"
-                min="0"
-                value={selectedItem.position[1]}
-                onChange={(e) => handlePositionChange('y', parseInt(e.target.value) || 0)}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Rotation Controls */}
-        <div className="space-y-2 p-4 border rounded-md">
-          <Label className="text-base font-semibold">Rotation</Label>
-          <div className="grid grid-cols-4 gap-2">
-            {([0, 90, 180, 270] as const).map((angle) => (
-              <Button
-                key={angle}
-                variant={selectedItem.rotation === angle ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => handleRotationChange(angle)}
-              >
-                <RotateCw className="h-4 w-4 mr-2" />
-                {angle}°
-              </Button>
-            ))}
-          </div>
-        </div>
-
         {/* Parameter Form */}
         <div className="pt-4 border-t">
           <ParameterForm

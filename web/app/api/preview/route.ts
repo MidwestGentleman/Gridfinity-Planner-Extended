@@ -14,8 +14,10 @@ const execAsync = promisify(exec);
 const previewCacheDir = join(process.cwd(), 'tmp', 'preview');
 
 // Generate a hash from parameters for caching
+// Include a version string to invalidate cache when calcDimension fix is applied
+const CACHE_VERSION = 'v2-calcDimension-fix';
 function hashParameters(modelType: ModelType, parameters: ModelParameters): string {
-  const str = JSON.stringify({ modelType, parameters });
+  const str = JSON.stringify({ modelType, parameters, version: CACHE_VERSION });
   return createHash('md5').update(str).digest('hex');
 }
 
@@ -39,6 +41,21 @@ async function generateSTL(modelType: ModelType, parameters: ModelParameters): P
     if (modelType === 'baseplate') {
       scadFilePath = join(parentDir, 'gridfinity_baseplate.scad');
       const plateParams = parameters as BaseplateParameters;
+      
+    // Debug logging for baseplate parameters
+    const widthTotalUnits = plateParams.Width[0] + plateParams.Width[1] / 42;
+    const depthTotalUnits = plateParams.Depth[0] + plateParams.Depth[1] / 42;
+    console.log('API Preview - Baseplate Parameters:', {
+      Width: plateParams.Width,
+      Depth: plateParams.Depth,
+      WidthTotalUnits: widthTotalUnits,
+      DepthTotalUnits: depthTotalUnits,
+      WidthTotalMm: plateParams.Width[0] * 42 + plateParams.Width[1],
+      DepthTotalMm: plateParams.Depth[0] * 42 + plateParams.Depth[1],
+      ExpectedCalcDimensionWidth: `${plateParams.Width[0]} + ${plateParams.Width[1]}/42 = ${widthTotalUnits}`,
+      ExpectedCalcDimensionDepth: `${plateParams.Depth[0]} + ${plateParams.Depth[1]}/42 = ${depthTotalUnits}`,
+    });
+      
       replacements = [
         [/^(\s*)Width\s*=\s*\[[^\]]+\];/m, `$1Width = [${plateParams.Width[0]}, ${plateParams.Width[1]}];`],
         [/^(\s*)Depth\s*=\s*\[[^\]]+\];/m, `$1Depth = [${plateParams.Depth[0]}, ${plateParams.Depth[1]}];`],
@@ -56,6 +73,15 @@ async function generateSTL(modelType: ModelType, parameters: ModelParameters): P
     scadContent = await readFile(scadFilePath, 'utf-8');
     for (const [pattern, replacement] of replacements) {
       scadContent = scadContent.replace(pattern, replacement);
+    }
+    
+    // Debug: Log the generated SCAD content for baseplate to verify calcDimension is included
+    if (modelType === 'baseplate') {
+      const hasCalcDimension = scadContent.includes('calcDimensionWidth') || scadContent.includes('functions_gridfinity');
+      console.log(`[Preview API] Baseplate SCAD - includes calcDimension functions: ${hasCalcDimension}`);
+      if (!hasCalcDimension) {
+        console.warn('[Preview API] WARNING: calcDimension functions may not be available in baseplate SCAD!');
+      }
     }
   }
 
@@ -90,9 +116,13 @@ async function generateSTL(modelType: ModelType, parameters: ModelParameters): P
   // Execute OpenSCAD
   const command = `cd "${parentDir}" && ${openscadPath} -o "tmp/${stlFileName}" "${scadFileName}"`;
   
+  console.log(`[Preview API] Executing OpenSCAD: ${command}`);
   try {
-    await execAsync(command, { maxBuffer: 10 * 1024 * 1024 });
+    const { stdout, stderr } = await execAsync(command, { maxBuffer: 10 * 1024 * 1024 });
+    if (stdout) console.log(`[Preview API] OpenSCAD stdout: ${stdout}`);
+    if (stderr) console.log(`[Preview API] OpenSCAD stderr: ${stderr}`);
   } catch (error) {
+    console.error(`[Preview API] OpenSCAD execution failed:`, error);
     throw new Error(`OpenSCAD execution failed: ${error}`);
   }
 
@@ -131,6 +161,7 @@ export async function GET(request: NextRequest) {
     try {
       const stats = await stat(cacheFile);
       if (stats.isFile()) {
+        console.log(`[Preview API] Using cached STL for ${modelType}, cacheKey: ${cacheKey}`);
         const stlBuffer = await readFile(cacheFile);
         // Convert Buffer to Uint8Array for NextResponse
         const stlArray = new Uint8Array(stlBuffer);
@@ -144,14 +175,18 @@ export async function GET(request: NextRequest) {
       }
     } catch {
       // Cache miss, generate new STL
+      console.log(`[Preview API] Cache miss for ${modelType}, generating new STL, cacheKey: ${cacheKey}`);
     }
 
     // Generate STL
     await mkdir(previewCacheDir, { recursive: true });
+    console.log(`[Preview API] Generating STL for ${modelType}...`);
     const stlBuffer = await generateSTL(modelType, parameters);
+    console.log(`[Preview API] STL generated successfully, size: ${stlBuffer.length} bytes`);
     
     // Cache it
     await writeFile(cacheFile, stlBuffer);
+    console.log(`[Preview API] STL cached to ${cacheFile}`);
 
     // Convert Buffer to Uint8Array for NextResponse
     const stlArray = new Uint8Array(stlBuffer);

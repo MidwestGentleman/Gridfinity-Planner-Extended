@@ -1,10 +1,13 @@
 import { atom } from 'jotai';
 import { BaseplateParameters, ModelParameters, ModelType } from './types';
 import { DEFAULT_BASEPLATE_PARAMS } from './models';
+import { calculateGridPlacements, type Placement, type PlacementSpace } from './grid-placement';
 
 // Gridfinity constants
 export const GRID_UNIT_MM = 42; // Standard Gridfinity unit size
 export const GRID_Z_UNIT_MM = 7; // Height unit
+
+export type MeasurementUnit = 'mm' | 'inches';
 
 // Scene data structure for layout designer (separate from single item mode)
 export interface GridfinityItem {
@@ -22,6 +25,9 @@ export interface GridfinityScene {
     parameters: BaseplateParameters;
     gridSize: [number, number]; // [width, depth] in grid units (calculated from parameters, supports 0.5 units)
     maxPrinterSize: [number, number]; // [width, depth] in mm - max printable area
+    maxPrintableGrid: [number, number]; // [x, y] in grid units, constrains placement batches
+    baseSizeMm: { width: number; depth: number }; // stored in mm
+    measurementUnit: MeasurementUnit;
     drawerSize?: {
       enabled: boolean;
       unit: 'mm' | 'inches';
@@ -34,7 +40,9 @@ export interface GridfinityScene {
 
 // Helper function to calculate grid size from baseplate parameters
 // Supports half units (0.5 increments)
-function calculateGridSize(params: BaseplateParameters, maxPrinterSize: [number, number]): [number, number] {
+// NOTE: Grid size is NOT restricted by printer size - users can plan larger grids
+// that require multiple print plates. Printer size is only used for batch coloring.
+function calculateGridSize(params: BaseplateParameters): [number, number] {
   // Calculate grid size from Width/Depth parameters (supports half units)
   // Width/Depth format: [grid_units, mm_offset]
   // Convert to total grid units (including fractional)
@@ -45,23 +53,34 @@ function calculateGridSize(params: BaseplateParameters, maxPrinterSize: [number,
   width = Math.max(0.5, width);
   depth = Math.max(0.5, depth);
   
-  // Clamp to max printer size (supports fractional units)
-  const maxWidth = maxPrinterSize[0] / GRID_UNIT_MM;
-  const maxDepth = maxPrinterSize[1] / GRID_UNIT_MM;
-  
-  width = Math.min(width, maxWidth);
-  depth = Math.min(depth, maxDepth);
+  // Round down to nearest 0.5 unit (floor to 0.5 increments)
+  width = Math.floor(width * 2) / 2;
+  depth = Math.floor(depth * 2) / 2;
   
   return [width, depth];
 }
 
 // Initial scene for layout designer (independent from single item mode)
-// Default: Bambu Lab P2S (256x256mm) with 5x5 grid
+// Default: 12x12 inches base, Bambu Lab P2S (256x256mm) printer
+const mmPerInch = 25.4;
+const initialBaseSizeInches = 12; // 12 inches
+const initialBaseSizeMmValue = initialBaseSizeInches * mmPerInch; // 304.8 mm
+
+// Calculate grid size from base (snap down to 0.5 units)
+// 304.8mm / 42mm = 7.257... units -> floor to 7 units
+const initialGridUnits = Math.floor((initialBaseSizeMmValue / GRID_UNIT_MM) * 2) / 2; // 7 units
+const initialGridSize: [number, number] = [initialGridUnits, initialGridUnits];
+
+// Base size is the actual measured size (12x12 inches = 304.8mm)
+// Grid size is snapped down to fit within the base
 const initialParams = { ...DEFAULT_BASEPLATE_PARAMS };
-initialParams.Width = [5, 0]; // 5 grid units width
-initialParams.Depth = [5, 0]; // 5 grid units depth
+initialParams.Width = [Math.floor(initialGridUnits), (initialGridUnits % 1) * GRID_UNIT_MM];
+initialParams.Depth = [Math.floor(initialGridUnits), (initialGridUnits % 1) * GRID_UNIT_MM];
+
 const initialMaxPrinterSize: [number, number] = [256, 256]; // Bambu Lab P2S / X1C / P1S / A1
-const initialGridSize = calculateGridSize(initialParams, initialMaxPrinterSize);
+const initialMeasurementUnit: MeasurementUnit = 'inches';
+const initialBaseSizeMmObj = { width: initialBaseSizeMmValue, depth: initialBaseSizeMmValue };
+const initialMaxPrintableGrid: [number, number] = [5, 5];
 
 const initialScene: GridfinityScene = {
   baseplate: {
@@ -69,6 +88,9 @@ const initialScene: GridfinityScene = {
     parameters: initialParams,
     gridSize: initialGridSize,
     maxPrinterSize: initialMaxPrinterSize,
+    maxPrintableGrid: initialMaxPrintableGrid,
+    baseSizeMm: initialBaseSizeMmObj,
+    measurementUnit: initialMeasurementUnit,
     drawerSize: {
       enabled: false,
       unit: 'mm',
@@ -84,6 +106,14 @@ export const layoutSceneAtom = atom<GridfinityScene>(initialScene);
 export const layoutSelectedItemIdAtom = atom<string | null>(null);
 export const layoutViewModeAtom = atom<'3d' | 'top' | 'front' | 'side'>('3d');
 export const isDraggingAtom = atom<boolean>(false); // Track if any item is being dragged
+export const layoutMeasurementUnitAtom = atom<MeasurementUnit>(initialMeasurementUnit);
+export const layoutShowBaseAtom = atom<boolean>(true);
+
+// Placement summary derived from current base size and printable constraints
+export const layoutPlacementsAtom = atom<{ placedGrids: Placement[]; freeSpaces: PlacementSpace[] }>({
+  placedGrids: [],
+  freeSpaces: [],
+});
 
 // Derived atoms
 export const layoutSelectedItemAtom = atom((get) => {
@@ -183,12 +213,10 @@ export const layoutUpdateBaseplateAtom = atom(
     const scene = get(layoutSceneAtom);
     const newBaseplate = { ...scene.baseplate, ...updates };
     
-    // Recalculate grid size if parameters or max printer size changed
-    if (updates.parameters || updates.maxPrinterSize) {
-      newBaseplate.gridSize = calculateGridSize(
-        newBaseplate.parameters,
-        newBaseplate.maxPrinterSize
-      );
+    // Recalculate grid size ONLY if parameters changed (not when maxPrinterSize changes)
+    // Grid size should expand to fit base, not be restricted by printer size
+    if (updates.parameters) {
+      newBaseplate.gridSize = calculateGridSize(newBaseplate.parameters);
     }
     
     set(layoutSceneAtom, {
@@ -217,4 +245,22 @@ export function worldToGrid(worldX: number, worldZ: number): [number, number] {
   const gridY = Math.floor(worldZ / GRID_UNIT_MM);
   return [gridX, gridY];
 }
+
+// Helper to refresh placement summary when base size or printable grid changes
+export const layoutRecalcPlacementsAtom = atom(
+  null,
+  (get, set) => {
+    const scene = get(layoutSceneAtom);
+    const { gridSize, maxPrintableGrid } = scene.baseplate;
+    const widthMm = gridSize[0] * GRID_UNIT_MM;
+    const depthMm = gridSize[1] * GRID_UNIT_MM;
+    const { placedGrids, freeSpaces } = calculateGridPlacements(
+      widthMm,
+      depthMm,
+      maxPrintableGrid[0],
+      maxPrintableGrid[1],
+    );
+    set(layoutPlacementsAtom, { placedGrids, freeSpaces });
+  }
+);
 
