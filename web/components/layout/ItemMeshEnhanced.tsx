@@ -80,7 +80,7 @@ export default function ItemMeshEnhanced({ item }: ItemMeshProps) {
     );
     // return grid units
     return { snapXUnits: snapX / GRID_UNIT_MM, snapZUnits: snapZ / GRID_UNIT_MM };
-  };
+    };
 
   const commitPosition = () => {
     const res = snapMeshToGrid();
@@ -106,17 +106,17 @@ export default function ItemMeshEnhanced({ item }: ItemMeshProps) {
     <group
       onPointerOver={(e) => {
         e.stopPropagation();
-        setHovered(true);
-        document.body.style.cursor = selected ? 'grab' : 'pointer';
+          setHovered(true);
+          document.body.style.cursor = selected ? 'grab' : 'pointer';
       }}
       onPointerOut={(e) => {
         e.stopPropagation();
-        setHovered(false);
-        document.body.style.cursor = 'default';
+          setHovered(false);
+          document.body.style.cursor = 'default';
       }}
       onPointerDown={(e) => {
         e.stopPropagation();
-        setSelectedItemId(item.id);
+          setSelectedItemId(item.id);
       }}
     >
       <mesh
@@ -124,10 +124,10 @@ export default function ItemMeshEnhanced({ item }: ItemMeshProps) {
         position={targetPosition}
         rotation={[0, (item.rotation * Math.PI) / 180, 0]}
       >
-        <STLMesh
-          modelType={item.type}
-          parameters={item.parameters}
-          position={[0, 0, 0]}
+      <STLMesh
+        modelType={item.type}
+        parameters={item.parameters}
+        position={[0, 0, 0]}
           rotation={[0, 0, 0]}
           color={color}
           opacity={selected ? 1 : 0.85}
@@ -173,7 +173,7 @@ export default function ItemMeshEnhanced({ item }: ItemMeshProps) {
               setIsDraggingGlobal(false);
               commitRotation();
             }}
-          />
+      />
         </>
       )}
     </group>

@@ -56,11 +56,7 @@ export default function DrawerPlane() {
       gridSize,
       maxPrintableGrid,
     };
-  }, [
-    scene.baseplate.baseSizeMm,
-    scene.baseplate.gridSize,
-    scene.baseplate.maxPrintableGrid,
-  ]);
+  }, [scene.baseplate]);
 
   // Debug logging
   useEffect(() => {

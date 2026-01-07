@@ -63,10 +63,73 @@ async function generateSTL(modelType: ModelType, parameters: ModelParameters): P
         [/^(\s*)outer_Depth\s*=\s*\[[^\]]+\];/m, `$1outer_Depth = [${plateParams.outer_Depth[0]}, ${plateParams.outer_Depth[1]}];`],
         [/^(\s*)Enable_Magnets\s*=\s*\w+;/m, `$1Enable_Magnets = ${plateParams.Enable_Magnets};`],
       ];
+    } else if (modelType === 'tray') {
+      scadFilePath = join(parentDir, 'gridfinity_tray.scad');
+      const trayParams = parameters as TrayParameters;
+      
+      replacements = [
+        // Dimensions (shared with basic cup)
+        [/^(\s*)width\s*=\s*\[[^\]]+\];/m, `$1width = [${trayParams.width[0]}, ${trayParams.width[1]}];`],
+        [/^(\s*)depth\s*=\s*\[[^\]]+\];/m, `$1depth = [${trayParams.depth[0]}, ${trayParams.depth[1]}];`],
+        [/^(\s*)height\s*=\s*\[[^\]]+\];/m, `$1height = [${trayParams.height[0]}, ${trayParams.height[1]}];`],
+        [/^(\s*)wall_thickness\s*=\s*[^;]+;/m, `$1wall_thickness = ${trayParams.wall_thickness};`],
+        [/^(\s*)headroom\s*=\s*[^;]+;/m, `$1headroom = ${trayParams.headroom};`],
+        [/^(\s*)lip_style\s*=\s*"[^"]+";/m, `$1lip_style = "${trayParams.lip_style}";`],
+        // Tray-specific
+        [/^(\s*)tray_corner_radius\s*=\s*\d+;/m, `$1tray_corner_radius = ${trayParams.tray_corner_radius};`],
+        [/^(\s*)tray_zpos\s*=\s*\d+;/m, `$1tray_zpos = ${trayParams.tray_zpos};`],
+        [/^(\s*)tray_magnet_radius\s*=\s*\d+;/m, `$1tray_magnet_radius = ${trayParams.tray_magnet_radius};`],
+        [/^(\s*)tray_magnet_thickness\s*=\s*\d+;/m, `$1tray_magnet_thickness = ${trayParams.tray_magnet_thickness};`],
+        [/^(\s*)tray_spacing\s*=\s*[^;]+;/m, `$1tray_spacing = ${trayParams.tray_spacing};`],
+        [/^(\s*)tray_vertical_compartments\s*=\s*\d+;/m, `$1tray_vertical_compartments = ${trayParams.tray_vertical_compartments};`],
+        [/^(\s*)tray_horizontal_compartments\s*=\s*\d+;/m, `$1tray_horizontal_compartments = ${trayParams.tray_horizontal_compartments};`],
+        [/^(\s*)tray_custom_compartments\s*=\s*"[^"]*";/m, `$1tray_custom_compartments = "${trayParams.tray_custom_compartments}";`],
+        // Base features
+        [/^(\s*)enable_magnets\s*=\s*\w+;/m, `$1enable_magnets = ${trayParams.enable_magnets};`],
+        [/^(\s*)magnet_size\s*=\s*\[[^\]]+\];/m, `$1magnet_size = [${trayParams.magnet_size[0]}, ${trayParams.magnet_size[1]}];`],
+        [/^(\s*)enable_screws\s*=\s*\w+;/m, `$1enable_screws = ${trayParams.enable_screws};`],
+        [/^(\s*)screw_size\s*=\s*\[[^\]]+\];/m, `$1screw_size = [${trayParams.screw_size[0]}, ${trayParams.screw_size[1]}];`],
+        [/^(\s*)half_pitch\s*=\s*\w+;/m, `$1half_pitch = ${trayParams.half_pitch};`],
+      ];
+    } else if (modelType === 'item_holder') {
+      scadFilePath = join(parentDir, 'gridfinity_item_holder.scad');
+      const itemParams = parameters as ItemHolderParameters;
+      
+      replacements = [
+        // Dimensions (shared with basic cup)
+        [/^(\s*)width\s*=\s*\[[^\]]+\];/m, `$1width = [${itemParams.width[0]}, ${itemParams.width[1]}];`],
+        [/^(\s*)depth\s*=\s*\[[^\]]+\];/m, `$1depth = [${itemParams.depth[0]}, ${itemParams.depth[1]}];`],
+        [/^(\s*)height\s*=\s*\[[^\]]+\];/m, `$1height = [${itemParams.height[0]}, ${itemParams.height[1]}];`],
+        [/^(\s*)wall_thickness\s*=\s*[^;]+;/m, `$1wall_thickness = ${itemParams.wall_thickness};`],
+        [/^(\s*)headroom\s*=\s*[^;]+;/m, `$1headroom = ${itemParams.headroom};`],
+        // Item Holder specific
+        [/^(\s*)itemholder_known_tools\s*=\s*"[^"]+";/m, `$1itemholder_known_tools = "${itemParams.itemholder_known_tools}";`],
+        [/^(\s*)itemholder_known_batteries\s*=\s*"[^"]+";/m, `$1itemholder_known_batteries = "${itemParams.itemholder_known_batteries}";`],
+        [/^(\s*)itemholder_known_cell_batteries\s*=\s*"[^"]+";/m, `$1itemholder_known_cell_batteries = "${itemParams.itemholder_known_cell_batteries}";`],
+        [/^(\s*)itemholder_known_cards\s*=\s*"[^"]+";/m, `$1itemholder_known_cards = "${itemParams.itemholder_known_cards}";`],
+        [/^(\s*)itemholder_known_cartridges\s*=\s*"[^"]+";/m, `$1itemholder_known_cartridges = "${itemParams.itemholder_known_cartridges}";`],
+        [/^(\s*)itemholder_hole_clearance\s*=\s*[^;]+;/m, `$1itemholder_hole_clearance = ${itemParams.itemholder_hole_clearance};`],
+        [/^(\s*)itemholder_hole_depth\s*=\s*[^;]+;/m, `$1itemholder_hole_depth = ${itemParams.itemholder_hole_depth};`],
+        [/^(\s*)itemholder_hole_chamfer\s*=\s*[^;]+;/m, `$1itemholder_hole_chamfer = ${itemParams.itemholder_hole_chamfer};`],
+        [/^(\s*)itemholder_hole_base_shape\s*=\s*"[^"]+";/m, `$1itemholder_hole_base_shape = "${itemParams.itemholder_hole_base_shape}";`],
+        [/^(\s*)itemholder_hole_sides\s*=\s*\d+;/m, `$1itemholder_hole_sides = ${itemParams.itemholder_hole_sides};`],
+        [/^(\s*)itemholder_hole_diameter\s*=\s*[^;]+;/m, `$1itemholder_hole_diameter = ${itemParams.itemholder_hole_diameter};`],
+        [/^(\s*)itemholder_hole_bottom_radius\s*=\s*[^;]+;/m, `$1itemholder_hole_bottom_radius = ${itemParams.itemholder_hole_bottom_radius};`],
+        [/^(\s*)itemholder_hole_size\s*=\s*\[[^\]]+\];/m, `$1itemholder_hole_size = [${itemParams.itemholder_hole_size[0]}, ${itemParams.itemholder_hole_size[1]}];`],
+        [/^(\s*)itemholder_hole_rotation\s*=\s*[^;]+;/m, `$1itemholder_hole_rotation = ${itemParams.itemholder_hole_rotation};`],
+        [/^(\s*)itemholder_grid_style\s*=\s*"[^"]+";/m, `$1itemholder_grid_style = "${itemParams.itemholder_grid_style}";`],
+        [/^(\s*)itemholder_hole_spacing\s*=\s*[^;]+;/m, `$1itemholder_hole_spacing = ${itemParams.itemholder_hole_spacing};`],
+        [/^(\s*)itemholder_hole_gridx\s*=\s*\d+;/m, `$1itemholder_hole_gridx = ${itemParams.itemholder_hole_gridx};`],
+        [/^(\s*)itemholder_hole_gridy\s*=\s*[^;]+;/m, `$1itemholder_hole_gridy = ${itemParams.itemholder_hole_gridy};`],
+        [/^(\s*)itemholder_auto_bin_height\s*=\s*"[^"]+";/m, `$1itemholder_auto_bin_height = "${itemParams.itemholder_auto_bin_height}";`],
+        [/^(\s*)itemholder_compartments\s*=\s*\[[^\]]+\];/m, `$1itemholder_compartments = [${itemParams.itemholder_compartments[0]}, ${itemParams.itemholder_compartments[1]}];`],
+        [/^(\s*)itemholder_compartment_spacing\s*=\s*[^;]+;/m, `$1itemholder_compartment_spacing = ${itemParams.itemholder_compartment_spacing};`],
+        [/^(\s*)itemholder_compartment_centered\s*=\s*\w+;/m, `$1itemholder_compartment_centered = ${itemParams.itemholder_compartment_centered};`],
+      ];
     } else {
-      // For now, only support basic_cup and baseplate for preview
+      // For now, only support basic_cup, baseplate, tray, and item_holder for preview
       // Other types can be added later
-      throw new Error(`STL preview not yet implemented for ${modelType}. Only 'basic_cup' and 'baseplate' are supported.`);
+      throw new Error(`STL preview not yet implemented for ${modelType}. Only 'basic_cup', 'baseplate', 'tray', and 'item_holder' are supported.`);
     }
     
     const { readFile } = await import('fs/promises');
