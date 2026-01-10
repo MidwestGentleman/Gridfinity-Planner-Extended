@@ -45,20 +45,20 @@ const ITEM_TYPES: ItemTypeDef[] = [
     icon: Grid3x3,
     defaultParams: DEFAULT_ITEM_HOLDER_PARAMS,
   },
-  {
-    type: 'drawers',
-    name: 'Drawers',
-    description: 'Modular drawer system',
-    icon: Archive,
-    defaultParams: DEFAULT_DRAWERS_PARAMS,
-  },
-  {
-    type: 'silverware',
-    name: 'Silverware',
-    description: 'Silverware organizer',
-    icon: Utensils,
-    defaultParams: DEFAULT_SILVERWARE_PARAMS,
-  },
+  // {
+  //   type: 'drawers',
+  //   name: 'Drawers',
+  //   description: 'Modular drawer system',
+  //   icon: Archive,
+  //   defaultParams: DEFAULT_DRAWERS_PARAMS,
+  // },
+  // {
+  //   type: 'silverware',
+  //   name: 'Silverware',
+  //   description: 'Silverware organizer',
+  //   icon: Utensils,
+  //   defaultParams: DEFAULT_SILVERWARE_PARAMS,
+  // },
 ];
 
 export default function ItemPalette() {
